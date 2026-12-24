@@ -28,6 +28,16 @@ class TestStreamFilters:
         await test_client.get("/api?t=movie&q=test")
         assert mock_search.call_args.kwargs["sort"] == "best"
 
+    async def test_custom_sort_is_forwarded(
+        self, test_client, mock_search, reset_globals, monkeypatch
+    ):
+        from config import settings
+
+        monkeypatch.setattr(settings, "orionoid_sort", "timeupdated")
+        response = await test_client.get("/api?t=movie&q=test")
+        assert response.status_code == 200
+        assert mock_search.call_args.kwargs["sort"] == "timeupdated"
+
     async def test_video_quality_unset_by_default(
         self, test_client, mock_search, reset_globals
     ):
